@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="${mod_license}"
+
+[[mods]]
+modId="dragonfyreshop"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="aing22-hh"
+description='''A searchable GUI shop that dynamically lists registered items from all installed mods and charges scoreboard currency.'''
+
+[[dependencies.dragonfyreshop]]
+modId="forge"
+mandatory=true
+versionRange="[47.2.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.dragonfyreshop]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

@@ -10,11 +10,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.crafting.Recipe;
@@ -36,13 +39,14 @@ import java.util.stream.Collectors;
 
 public final class ShopCatalog {
     private static final Logger LOGGER = LoggerFactory.getLogger(DragonfyreShop.MOD_ID);
+    private static final int GEM_PRICE = 1500;
     private static final Path CONFIG_FILE = FMLPaths.CONFIGDIR.get().resolve("dragonfyre-shop.json");
         private static final TagKey<Item> NOT_FOR_SALE = TagKey.create(Registries.ITEM,
             new ResourceLocation(DragonfyreShop.MOD_ID, "not_for_sale"));
             private static final TagKey<Item> BOSS_DROPS = TagKey.create(Registries.ITEM,
                 new ResourceLocation(DragonfyreShop.MOD_ID, "boss_drops"));
         private static volatile ShopCatalog current = new ShopCatalog("dragonfyre_coins", 200,
-                1000, 1500, 100, List.of(), Set.of());
+                5000, 1500, 100, List.of(), Set.of());
 
     private final String currencyObjective;
     private final int defaultPrice;
@@ -132,6 +136,12 @@ public final class ShopCatalog {
                                int moddedOrePrice, boolean curioEquipment) {
         boolean modded = !"minecraft".equals(itemId.getNamespace());
         boolean bossDrop = stack.is(BOSS_DROPS);
+        if (isGem(itemId)) {
+            return GEM_PRICE;
+        }
+        if (modded && isRequestedModdedEquipment(stack)) {
+            return moddedEquipmentPrice;
+        }
         boolean equipment = modded && (curioEquipment || isModdedEquipment(stack));
         if (equipment && (bossDrop || !craftable)) {
             return uncraftableEquipmentPrice;
@@ -161,6 +171,16 @@ public final class ShopCatalog {
                 || stack.is(Tags.Items.STORAGE_BLOCKS);
     }
 
+    private static boolean isGem(ResourceLocation itemId) {
+        return itemId.getPath().toLowerCase(java.util.Locale.ROOT).contains("gem");
+    }
+
+    private static boolean isRequestedModdedEquipment(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof ArmorItem || item instanceof SwordItem
+            || item instanceof ShieldItem || item instanceof BowItem;
+    }
+
     private static boolean isModdedEquipment(ItemStack stack) {
         Item item = stack.getItem();
         return stack.is(Tags.Items.TOOLS) || stack.is(Tags.Items.ARMORS)
@@ -185,7 +205,7 @@ public final class ShopCatalog {
                 int schemaVersion = root.has("schemaVersion") ? root.get("schemaVersion").getAsInt() : 0;
                 int defaultPrice = root.has("defaultPrice") ? root.get("defaultPrice").getAsInt() : 200;
                 int moddedEquipmentPrice = root.has("moddedEquipmentPrice")
-                        ? root.get("moddedEquipmentPrice").getAsInt() : 1000;
+                        ? root.get("moddedEquipmentPrice").getAsInt() : 5000;
                 int uncraftableEquipmentPrice = root.has("uncraftableEquipmentPrice")
                     ? root.get("uncraftableEquipmentPrice").getAsInt() : 1500;
                 int moddedOrePrice = root.has("moddedOrePrice") ? root.get("moddedOrePrice").getAsInt() : 100;
@@ -248,7 +268,7 @@ public final class ShopCatalog {
         root.addProperty("schemaVersion", 1);
         root.addProperty("currencyObjective", "dragonfyre_coins");
         root.addProperty("defaultPrice", 200);
-        root.addProperty("moddedEquipmentPrice", 1000);
+        root.addProperty("moddedEquipmentPrice", 5000);
         root.addProperty("uncraftableEquipmentPrice", 1500);
         root.addProperty("moddedOrePrice", 100);
         JsonArray offers = new JsonArray();

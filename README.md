@@ -19,8 +19,9 @@ The CurseForge 3B Beta export does not include BlackSmith, so add
 - The shop discovers every item registered by mods loaded in the current game.
   Categories are grouped by mod ID; search matches item names and registry IDs.
 - Click an item to buy one copy. Items and currency are validated by the server.
-- Prices start at 200 Coins, craftable modded equipment costs 1,000 Coins, and
+- Prices start at 200 Coins, modded armor, swords, shields, and bows cost 5,000 Coins, and
   craftable modded ores/raw materials cost 100 Coins.
+- Items with `gem` in their registry ID cost 1,500 Coins and remain available in the shop.
 - Uncraftable or boss-drop modded weapons, armor, and Curios equipment cost
   1,500 Coins. Other uncraftable or boss-drop items cost 200 Coins.
 - Add boss-drop items to the `dragonfyreshop:boss_drops` item tag in a datapack
@@ -67,7 +68,7 @@ characters:
 {
   "currencyObjective": "dragonfyre_coins",
   "defaultPrice": 200,
-  "moddedEquipmentPrice": 1000,
+  "moddedEquipmentPrice": 5000,
   "uncraftableEquipmentPrice": 1500,
   "moddedOrePrice": 100,
   "offers": [

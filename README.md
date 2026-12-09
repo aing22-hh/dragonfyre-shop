@@ -22,6 +22,7 @@ The CurseForge 3B Beta export does not include BlackSmith, so add
 - Prices start at 200 Coins, modded armor, swords, shields, and bows cost 5,000 Coins, and
   craftable modded ores/raw materials cost 100 Coins.
 - Items with `gem` in their registry ID cost 1,500 Coins and remain available in the shop.
+- Apotheosis Adventure gems are generated as valid gem ItemStacks when purchased.
 - Uncraftable or boss-drop modded weapons, armor, and Curios equipment cost
   1,500 Coins. Other uncraftable or boss-drop items cost 200 Coins.
 - Add boss-drop items to the `dragonfyreshop:boss_drops` item tag in a datapack

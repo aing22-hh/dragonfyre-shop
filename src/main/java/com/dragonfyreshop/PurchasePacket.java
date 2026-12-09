@@ -70,7 +70,14 @@ public record PurchasePacket(ResourceLocation itemId) {
             return;
         }
 
-        ItemStack purchase = offer.item();
+        ItemStack purchase = isApotheosisGem(itemId)
+            ? ApotheosisIntegration.createGem(player.serverLevel())
+            : offer.item();
+        if (purchase.isEmpty()) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.dragonfyreshop.offer_unavailable"));
+            return;
+        }
         purchase.setCount(offer.count());
         Container inventory = player.getInventory();
         if (!canFit(inventory, purchase)) {
@@ -82,6 +89,11 @@ public record PurchasePacket(ResourceLocation itemId) {
         score.setScore(score.getScore() - totalPrice);
         player.sendSystemMessage(Component.translatable("message.dragonfyreshop.purchase_success",
                 offer.count(), offer.item().getHoverName(), totalPrice));
+    }
+
+    private static boolean isApotheosisGem(ResourceLocation itemId) {
+        return "apotheosis".equals(itemId.getNamespace())
+            && itemId.getPath().toLowerCase(java.util.Locale.ROOT).contains("gem");
     }
 
     private static boolean canFit(Container inventory, ItemStack stack) {

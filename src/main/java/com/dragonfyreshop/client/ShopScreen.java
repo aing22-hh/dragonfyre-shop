@@ -79,6 +79,9 @@ public final class ShopScreen extends Screen {
             if (ShopCatalog.isGem(offer.itemId()) && "apotheosis".equals(offer.itemId().getNamespace())) {
                 allOffers.add(offer);
                 discoveredNamespaces.add(offer.itemId().getNamespace());
+                searchableTerms.put(offer.itemId(),
+                    (offer.item().getHoverName().getString() + " " + offer.itemId())
+                        .toLowerCase(Locale.ROOT));
             }
         }
     }
@@ -225,7 +228,7 @@ public final class ShopScreen extends Screen {
             }
 
             String searchable = searchableTerms.get(offer.itemId());
-            if (query.isEmpty() || searchable.contains(query)) {
+            if (query.isEmpty() || (searchable != null && searchable.contains(query))) {
                 visibleOffers.add(offer);
             }
         }

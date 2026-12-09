@@ -11,7 +11,7 @@ For multiplayer, install a compatible BlackSmith jar on the server and on
 every client. This release uses network protocol 16; jars using a different
 protocol are not compatible.
 The CurseForge 3B Beta export does not include BlackSmith, so add
-`dragonfyreshop-1.1.9.jar` to the `mods` folder on the server and every client.
+`dragonfryeshop-1.2.jar` to the `mods` folder on the server and every client.
 
 - Run `/shop` to open the shop.
 - Press Left Alt to open it. Rebind the key in **Options > Controls > Key

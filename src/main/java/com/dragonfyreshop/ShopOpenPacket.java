@@ -28,6 +28,7 @@ public record ShopOpenPacket(int defaultPrice, int moddedEquipmentPrice, int unc
             buffer.writeItem(offer.item());
             buffer.writeVarInt(offer.price());
             buffer.writeVarInt(offer.count());
+            buffer.writeUtf(offer.offerKey(), 256);
         }
     }
 
@@ -47,7 +48,8 @@ public record ShopOpenPacket(int defaultPrice, int moddedEquipmentPrice, int unc
         List<ShopOffer> offers = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             ResourceLocation id = buffer.readResourceLocation();
-            offers.add(new ShopOffer(id, buffer.readItem(), buffer.readVarInt(), buffer.readVarInt()));
+            offers.add(new ShopOffer(id, buffer.readItem(), buffer.readVarInt(), buffer.readVarInt(),
+                buffer.readUtf(256)));
         }
         return new ShopOpenPacket(defaultPrice, equipmentPrice, uncraftableEquipmentPrice,
             orePrice, balance, offers);

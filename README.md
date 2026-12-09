@@ -8,7 +8,7 @@ Both systems use a configurable scoreboard objective as currency.
 ## Using the shop
 
 For multiplayer, install a compatible BlackSmith jar on the server and on
-every client. This release uses network protocol 16; jars using a different
+every client. This release uses network protocol 17; jars using a different
 protocol are not compatible.
 The CurseForge 3B Beta export does not include BlackSmith, so add
 `dragonfryeshop-1.2.jar` to the `mods` folder on the server and every client.

@@ -13,15 +13,16 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record PurchasePacket(ResourceLocation itemId) {
+public record PurchasePacket(ResourceLocation itemId, String offerKey) {
     private static final int MAIN_INVENTORY_SLOTS = 36;
 
     public static void encode(PurchasePacket packet, FriendlyByteBuf buffer) {
         buffer.writeResourceLocation(packet.itemId);
+        buffer.writeUtf(packet.offerKey, 256);
     }
 
     public static PurchasePacket decode(FriendlyByteBuf buffer) {
-        return new PurchasePacket(buffer.readResourceLocation());
+        return new PurchasePacket(buffer.readResourceLocation(), buffer.readUtf(256));
     }
 
     public static void handle(PurchasePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
@@ -29,26 +30,28 @@ public record PurchasePacket(ResourceLocation itemId) {
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
             if (player != null) {
-                purchase(player, packet.itemId);
+                purchase(player, packet.itemId, packet.offerKey);
             }
         });
         context.setPacketHandled(true);
     }
 
-    private static void purchase(ServerPlayer player, ResourceLocation itemId) {
+    private static void purchase(ServerPlayer player, ResourceLocation itemId, String offerKey) {
         try {
-            completePurchase(player, itemId);
+            completePurchase(player, itemId, offerKey);
         } finally {
             ShopNetwork.syncBalance(player);
         }
     }
 
-    private static void completePurchase(ServerPlayer player, ResourceLocation itemId) {
+    private static void completePurchase(ServerPlayer player, ResourceLocation itemId, String offerKey) {
         ShopCatalog catalog = ShopCatalog.get();
         ItemStack requested = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId));
         boolean curioEquipment = ModList.get().isLoaded("curios")
             && !CuriosIntegration.getOptions(player, requested).isEmpty();
-        ShopOffer offer = catalog.find(itemId, curioEquipment);
+        ShopOffer offer = isApotheosisGem(itemId)
+            ? ApotheosisIntegration.findGemOffer(offerKey)
+            : catalog.find(itemId, curioEquipment);
         if (offer == null) {
             player.sendSystemMessage(Component.translatable("message.dragonfyreshop.offer_unavailable"));
             return;
@@ -70,9 +73,7 @@ public record PurchasePacket(ResourceLocation itemId) {
             return;
         }
 
-        ItemStack purchase = isApotheosisGem(itemId)
-            ? ApotheosisIntegration.createGem(player.serverLevel())
-            : offer.item();
+        ItemStack purchase = offer.item();
         if (purchase.isEmpty()) {
             player.sendSystemMessage(Component.translatable(
                     "message.dragonfyreshop.offer_unavailable"));

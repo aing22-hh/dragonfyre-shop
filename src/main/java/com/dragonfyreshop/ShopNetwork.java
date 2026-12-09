@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -15,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ShopNetwork {
-    private static final String PROTOCOL = "16";
+    private static final String PROTOCOL = "17";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DragonfyreShop.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -55,12 +54,9 @@ public final class ShopNetwork {
         int balance = score == null ? 0 : score.getScore();
         List<ShopOffer> offers = new ArrayList<>(catalog.offers());
         if (ModList.get().isLoaded("apotheosis")) {
-            ResourceLocation gemId = new ResourceLocation("apotheosis", "gem");
-            ItemStack gem = ApotheosisIntegration.createGem(player.serverLevel());
-            if (!gem.isEmpty()) {
-                offers.removeIf(offer -> offer.itemId().equals(gemId));
-                offers.add(new ShopOffer(gemId, gem, ShopCatalog.GEM_PRICE, 1));
-            }
+            offers.removeIf(offer -> offer.itemId().equals(
+                new ResourceLocation("apotheosis", "gem")));
+            offers.addAll(ApotheosisIntegration.createGemOffers());
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
             new ShopOpenPacket(catalog.defaultPrice(), catalog.moddedEquipmentPrice(),
@@ -79,8 +75,8 @@ public final class ShopNetwork {
                 new ShopBalancePacket(score == null ? 0 : score.getScore()));
     }
 
-    public static void purchase(ResourceLocation itemId) {
-        CHANNEL.sendToServer(new PurchasePacket(itemId));
+    public static void purchase(ResourceLocation itemId, String offerKey) {
+        CHANNEL.sendToServer(new PurchasePacket(itemId, offerKey));
     }
 
     public static void requestOpenShop() {

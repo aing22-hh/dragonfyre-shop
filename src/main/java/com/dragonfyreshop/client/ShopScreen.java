@@ -35,8 +35,8 @@ public final class ShopScreen extends Screen {
     private final List<ShopOffer> allOffers = new ArrayList<>();
     private final List<String> categories = new ArrayList<>();
     private final List<ShopOffer> visibleOffers = new ArrayList<>();
-    private final Map<ResourceLocation, String> searchableTerms = new HashMap<>();
-    private final Map<ResourceLocation, ShopOffer> priceOverrides = new HashMap<>();
+    private final Map<String, String> searchableTerms = new HashMap<>();
+    private final Map<String, ShopOffer> priceOverrides = new HashMap<>();
     private final int defaultPrice;
     private final int moddedEquipmentPrice;
     private final int uncraftableEquipmentPrice;
@@ -75,11 +75,11 @@ public final class ShopScreen extends Screen {
         this.uncraftableEquipmentPrice = uncraftableEquipmentPrice;
         this.moddedOrePrice = moddedOrePrice;
         for (ShopOffer offer : overrides) {
-            priceOverrides.put(offer.itemId(), offer);
+            priceOverrides.put(offer.offerKey(), offer);
             if (ShopCatalog.isGem(offer.itemId()) && "apotheosis".equals(offer.itemId().getNamespace())) {
                 allOffers.add(offer);
                 discoveredNamespaces.add(offer.itemId().getNamespace());
-                searchableTerms.put(offer.itemId(),
+                searchableTerms.put(offer.offerKey(),
                     ("gem apotheosis " + offer.item().getHoverName().getString() + " " + offer.itemId())
                         .toLowerCase(Locale.ROOT));
             }
@@ -156,7 +156,7 @@ public final class ShopScreen extends Screen {
             if (!ShopCatalog.isSaleable(itemId, stack, craftableItems)) {
                 continue;
             }
-            ShopOffer override = priceOverrides.get(itemId);
+            ShopOffer override = priceOverrides.get(itemId.toString());
                 boolean curioEquipment = minecraft.player != null && ModList.get().isLoaded("curios")
                     && !CuriosIntegration.getOptions(minecraft.player, stack).isEmpty();
             ShopOffer offer = override == null
@@ -168,7 +168,7 @@ public final class ShopScreen extends Screen {
             discoveredNamespaces.add(itemId.getNamespace());
             String name = stack.getHoverName().getString();
             String searchable = (name + " " + itemId).toLowerCase(Locale.ROOT);
-            searchableTerms.put(itemId, searchable);
+            searchableTerms.put(offer.offerKey(), searchable);
             if (matches(offer, searchable)) {
                 visibleOffers.add(offer);
             }
@@ -227,7 +227,7 @@ public final class ShopScreen extends Screen {
                 continue;
             }
 
-            String searchable = searchableTerms.get(offer.itemId());
+            String searchable = searchableTerms.get(offer.offerKey());
             if (query.isEmpty() || (searchable != null && searchable.contains(query))) {
                 visibleOffers.add(offer);
             }
@@ -377,7 +377,8 @@ public final class ShopScreen extends Screen {
             if (column >= 0 && column < columns && row >= 0 && row < rows
                     && cardY < cellHeight - 2
                     && index >= 0 && index < visibleOffers.size()) {
-                ShopNetwork.purchase(visibleOffers.get(index).itemId());
+                ShopNetwork.purchase(visibleOffers.get(index).itemId(),
+                    visibleOffers.get(index).offerKey());
                 return true;
             }
         }

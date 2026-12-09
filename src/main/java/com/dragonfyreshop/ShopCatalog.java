@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 
 public final class ShopCatalog {
     private static final Logger LOGGER = LoggerFactory.getLogger(DragonfyreShop.MOD_ID);
-    private static final int GEM_PRICE = 1500;
+    public static final int GEM_PRICE = 1500;
     private static final Path CONFIG_FILE = FMLPaths.CONFIGDIR.get().resolve("dragonfyre-shop.json");
         private static final TagKey<Item> NOT_FOR_SALE = TagKey.create(Registries.ITEM,
             new ResourceLocation(DragonfyreShop.MOD_ID, "not_for_sale"));
@@ -171,7 +171,7 @@ public final class ShopCatalog {
                 || stack.is(Tags.Items.STORAGE_BLOCKS);
     }
 
-    private static boolean isGem(ResourceLocation itemId) {
+    public static boolean isGem(ResourceLocation itemId) {
         return itemId.getPath().toLowerCase(java.util.Locale.ROOT).contains("gem");
     }
 

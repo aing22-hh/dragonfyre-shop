@@ -5,9 +5,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class ShopNetwork {
     private static final String PROTOCOL = "16";
@@ -48,9 +53,18 @@ public final class ShopNetwork {
         }
         Score score = scoreboard.getPlayerScores(player.getScoreboardName()).get(objective);
         int balance = score == null ? 0 : score.getScore();
+        List<ShopOffer> offers = new ArrayList<>(catalog.offers());
+        if (ModList.get().isLoaded("apotheosis")) {
+            ResourceLocation gemId = new ResourceLocation("apotheosis", "gem");
+            ItemStack gem = ApotheosisIntegration.createGem(player.serverLevel());
+            if (!gem.isEmpty()) {
+                offers.removeIf(offer -> offer.itemId().equals(gemId));
+                offers.add(new ShopOffer(gemId, gem, ShopCatalog.GEM_PRICE, 1));
+            }
+        }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
             new ShopOpenPacket(catalog.defaultPrice(), catalog.moddedEquipmentPrice(),
-                catalog.uncraftableEquipmentPrice(), catalog.moddedOrePrice(), balance, catalog.offers()));
+                catalog.uncraftableEquipmentPrice(), catalog.moddedOrePrice(), balance, offers));
     }
 
     public static void syncBalance(ServerPlayer player) {

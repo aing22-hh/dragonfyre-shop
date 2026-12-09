@@ -88,7 +88,7 @@ public record PurchasePacket(ResourceLocation itemId) {
         addToInventory(inventory, purchase);
         score.setScore(score.getScore() - totalPrice);
         player.sendSystemMessage(Component.translatable("message.dragonfyreshop.purchase_success",
-                offer.count(), offer.item().getHoverName(), totalPrice));
+                offer.count(), purchase.getHoverName(), totalPrice));
     }
 
     private static boolean isApotheosisGem(ResourceLocation itemId) {

@@ -76,6 +76,10 @@ public final class ShopScreen extends Screen {
         this.moddedOrePrice = moddedOrePrice;
         for (ShopOffer offer : overrides) {
             priceOverrides.put(offer.itemId(), offer);
+            if (ShopCatalog.isGem(offer.itemId()) && "apotheosis".equals(offer.itemId().getNamespace())) {
+                allOffers.add(offer);
+                discoveredNamespaces.add(offer.itemId().getNamespace());
+            }
         }
     }
 
@@ -139,6 +143,9 @@ public final class ShopScreen extends Screen {
             DiscoveredItem discoveredItem = itemIterator.next();
             discovered++;
             ResourceLocation itemId = discoveredItem.itemId();
+            if (ShopCatalog.isGem(itemId) && "apotheosis".equals(itemId.getNamespace())) {
+                continue;
+            }
             ItemStack stack = discoveredItem.item().getDefaultInstance();
             if (stack.isEmpty()) {
                 continue;
@@ -168,6 +175,7 @@ public final class ShopScreen extends Screen {
             offersLoaded = true;
             populateCategories();
             searchBox.setEditable(true);
+            refreshOffers();
         }
     }
 

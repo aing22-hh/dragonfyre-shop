@@ -3,6 +3,8 @@ package com.dragonfyreshop;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -10,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 
 public final class ApotheosisIntegration {
+    private static final Logger LOGGER = LoggerFactory.getLogger(DragonfyreShop.MOD_ID);
     private static final String GEM_REGISTRY_CLASS =
         "dev.shadowsoffire.apotheosis.adventure.socket.gem.GemRegistry";
     private static final String RARITY_REGISTRY_CLASS =
@@ -68,7 +71,8 @@ public final class ApotheosisIntegration {
             return List.copyOf(offers);
         }
         catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Unable to enumerate Apotheosis gems.", exception);
+            LOGGER.error("Unable to enumerate Apotheosis gems; the shop will open without them.", exception);
+            return List.of();
         }
     }
 
@@ -115,7 +119,8 @@ public final class ApotheosisIntegration {
                 : new ShopOffer(GEM_ID, stack, ShopCatalog.GEM_PRICE, 1, offerKey);
         }
         catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Unable to create selected Apotheosis gem.", exception);
+            LOGGER.error("Unable to create selected Apotheosis gem {}.", offerKey, exception);
+            return null;
         }
     }
 }

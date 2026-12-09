@@ -42,11 +42,16 @@ repositories {
     maven {
         url = 'https://maven.theillusivec4.top/'
     }
+    maven {
+        url = 'https://maven.shadowsoffire.dev/releases'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     compileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1')
+    compileOnly fg.deobf('dev.shadowsoffire:Apotheosis:1.20.1-7.4.8')
+    compileOnly fg.deobf('dev.shadowsoffire:Placebo:1.20.1-8.6.2')
 }
 
 tasks.withType(JavaCompile).configureEach {

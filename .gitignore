@@ -1,6 +1,11 @@
 # Compiled class file
 *.class
 
+# Gradle and Minecraft run files
+.gradle/
+build/
+run/
+
 # Log file
 *.log
 

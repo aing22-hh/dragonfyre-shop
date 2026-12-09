@@ -80,7 +80,7 @@ public final class ShopScreen extends Screen {
                 allOffers.add(offer);
                 discoveredNamespaces.add(offer.itemId().getNamespace());
                 searchableTerms.put(offer.itemId(),
-                    (offer.item().getHoverName().getString() + " " + offer.itemId())
+                    ("gem apotheosis " + offer.item().getHoverName().getString() + " " + offer.itemId())
                         .toLowerCase(Locale.ROOT));
             }
         }
